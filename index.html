@@ -158,6 +158,11 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--slate) 50%),
 .sched th.row{text-align:left;padding-right:4px;white-space:nowrap;color:var(--title)}
 .slot{display:block;width:100%;height:38px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:0;font-size:14px;color:transparent}
 .slot[aria-pressed=true]{background:var(--slate);border-color:var(--slate);color:#fff}
+.slot{position:relative}
+.slot.tr::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#CDC57A;box-shadow:0 0 0 1.5px #fff}
+.lt-goi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13.5px;color:var(--slate-3);margin:10px 0 14px}
+.lt-goi .lt-cham{width:9px;height:9px;border-radius:50%;background:#CDC57A}
+.lt-goi a{color:var(--slate-2);font-weight:600;text-decoration:none;border-bottom:1px solid #D6C997;margin-left:auto}
 
 /* ===== Nút điều hướng: dính đáy trên điện thoại ===== */
 .nav{display:flex;gap:10px;align-items:center;margin-top:24px}
@@ -337,6 +342,7 @@ footer a{color:inherit;text-decoration:none}
       <h2 data-t="{Xh} thường rảnh vào khung giờ nào ạ?"></h2>
       <p class="sub" data-t="Chạm vào các ô {xh} có thể học. {T} sẽ sắp lịch cố định từ những ô này."></p>
       <div class="sched"><table id="sched"></table></div>
+      <p class="lt-goi" id="ltGoi" hidden><span class="lt-cham"></span><span data-t="Ô có chấm vàng: {t} đang còn trống buổi đó."></span> <a href="https://guangyuhanyu.github.io/lich-trong/" target="_blank" rel="noopener">Xem giờ trống cụ thể →</a></p>
       <label class="fl" for="ghiChuLich">Giờ cụ thể <small>(không bắt buộc)</small></label>
       <input type="text" id="ghiChuLich" placeholder="Ví dụ: tối sau 20h, sáng thứ 7 trước 10h">
     </section>
@@ -512,6 +518,21 @@ function buildSched(){
     const i=S.lich.indexOf(b.dataset.slot); if(on&&i<0)S.lich.push(b.dataset.slot); if(!on&&i>=0)S.lich.splice(i,1); update();});
 }
 
+/* chấm vàng: buổi Thầy còn trống (lấy từ trang lịch trống, tự cập nhật) */
+async function danhDauTrong(){
+  try{
+    const K='sb_publishable_PS5aOpMFzG8tC25KC5yFMg_XZFV1uli';
+    const r=await fetch('https://tifzrefqfygavobfjysi.supabase.co/rest/v1/cong_khai?khoa=eq.lich_trong&select=du_lieu',{headers:{apikey:K,Authorization:'Bearer '+K},cache:'no-store'});
+    const j=await r.json(), x=j&&j[0]&&j[0].du_lieu; if(!x||!Array.isArray(x.ngay)) return;
+    const KH=[[360,720],[720,1080],[1080,1380]], ph=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;}, co=new Set();
+    x.ngay.forEach(o=>{const i=(new Date(o.n+'T00:00:00').getDay()+6)%7;
+      (o.k||[]).forEach(([a,b])=>{const A=ph(a),B=ph(b); KH.forEach(([u,v],k)=>{if(Math.min(B,v)-Math.max(A,u)>=60) co.add(NGAY[i]+' '+BUOI[k]);});});});
+    if(!co.size) return;
+    document.querySelectorAll('#sched .slot').forEach(b=>{if(co.has(b.dataset.slot)){b.classList.add('tr');b.setAttribute('aria-label',b.getAttribute('aria-label')+' (Thầy còn trống)');}});
+    $("#ltGoi").hidden=false; fillTexts();
+  }catch(e){}
+}
+
 /* kiểm tra từng bước */
 function valid(n){
   switch(n){
@@ -587,7 +608,7 @@ $("#copyZalo").onclick=async e=>{
   setTimeout(()=>b.textContent="Sao chép",1800);
 };
 
-buildCourses(); buildSched();
+buildCourses(); buildSched(); danhDauTrong();
 document.querySelectorAll("[data-course]").forEach(b=>b.setAttribute("aria-pressed","false"));
 /* Liên kết với bài kiểm tra trình độ (guangyuhanyu.github.io/xeplop) */
 (function(){
