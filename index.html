@@ -342,7 +342,7 @@ footer a{color:inherit;text-decoration:none}
       <h2 data-t="{Xh} thường rảnh vào khung giờ nào ạ?"></h2>
       <p class="sub" data-t="Chạm vào các ô {xh} có thể học. {T} sẽ sắp lịch cố định từ những ô này."></p>
       <div class="sched"><table id="sched"></table></div>
-      <p class="lt-goi" id="ltGoi" hidden><span class="lt-cham"></span><span data-t="Ô có chấm vàng: {t} đang còn trống buổi đó."></span> <a href="https://guangyuhanyu.github.io/lich-trong/" target="_blank" rel="noopener">Xem giờ trống cụ thể →</a></p>
+      <p class="lt-goi" id="ltGoi" hidden><span class="lt-cham"></span><span data-t="Ô có chấm vàng: {t} còn trống buổi đó trong tuần này."></span> <a href="https://guangyuhanyu.github.io/lich-trong/" target="_blank" rel="noopener">Xem giờ trống cụ thể →</a></p>
       <label class="fl" for="ghiChuLich">Giờ cụ thể <small>(không bắt buộc)</small></label>
       <input type="text" id="ghiChuLich" placeholder="Ví dụ: tối sau 20h, sáng thứ 7 trước 10h">
     </section>
@@ -525,7 +525,8 @@ async function danhDauTrong(){
     const r=await fetch('https://tifzrefqfygavobfjysi.supabase.co/rest/v1/cong_khai?khoa=eq.lich_trong&select=du_lieu',{headers:{apikey:K,Authorization:'Bearer '+K},cache:'no-store'});
     const j=await r.json(), x=j&&j[0]&&j[0].du_lieu; if(!x||!Array.isArray(x.ngay)) return;
     const KH=[[360,720],[720,1080],[1080,1380]], ph=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;}, co=new Set();
-    x.ngay.forEach(o=>{const i=(new Date(o.n+'T00:00:00').getDay()+6)%7;
+    const hn=new Date();hn.setHours(0,0,0,0);const cuoi=new Date(hn);cuoi.setDate(hn.getDate()+(7-((hn.getDay()+6)%7))-1+(hn.getDay()===0?7:0));
+    x.ngay.filter(o=>{const t=new Date(o.n+'T00:00:00');return t>=hn&&t<=cuoi;}).forEach(o=>{const i=(new Date(o.n+'T00:00:00').getDay()+6)%7;
       (o.k||[]).forEach(([a,b])=>{const A=ph(a),B=ph(b); KH.forEach(([u,v],k)=>{if(Math.min(B,v)-Math.max(A,u)>=60) co.add(NGAY[i]+' '+BUOI[k]);});});});
     if(!co.size) return;
     document.querySelectorAll('#sched .slot').forEach(b=>{if(co.has(b.dataset.slot)){b.classList.add('tr');b.setAttribute('aria-label',b.getAttribute('aria-label')+' (Thầy còn trống)');}});
