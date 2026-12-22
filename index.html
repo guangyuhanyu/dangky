@@ -70,9 +70,16 @@ body{
   .wrap{padding:28px 20px 8px}
   .card{flex:0 0 auto;width:100%;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 40px 30px;
     box-shadow:0 24px 50px -28px rgba(0,0,0,.55);
-    background-image:var(--goc-tl),var(--goc-tr),var(--goc-bl),var(--goc-br);
-    background-repeat:no-repeat;background-size:44px 44px;
-    background-position:10px 10px,calc(100% - 10px) 10px,10px calc(100% - 10px),calc(100% - 10px) calc(100% - 10px)}
+  }
+  /* khung góc cổ (họa tiết 05 bộ nhận diện): 4 góc + đường mảnh nối giữa, nằm trong lề nên không chạm nội dung */
+  .card{padding:62px 64px 52px}
+  .card::before{content:"";position:absolute;inset:12px;pointer-events:none;z-index:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 74' fill='none' stroke='%23AEA56B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M4 70V4H70'/%3E%3Cpath d='M14 70V14H70'/%3E%3Cpath d='M24 24h18v18H24z' fill='%23AEA56B' fill-opacity='.18'/%3E%3Cpath d='M4 4l20 20'/%3E%3C/g%3E%3C/svg%3E") top left/54px 54px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 74' fill='none' stroke='%23AEA56B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2874 0%29 scale%28-1 1%29'%3E%3Cpath d='M4 70V4H70'/%3E%3Cpath d='M14 70V14H70'/%3E%3Cpath d='M24 24h18v18H24z' fill='%23AEA56B' fill-opacity='.18'/%3E%3Cpath d='M4 4l20 20'/%3E%3C/g%3E%3C/svg%3E") top right/54px 54px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 74' fill='none' stroke='%23AEA56B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%280 74%29 scale%281 -1%29'%3E%3Cpath d='M4 70V4H70'/%3E%3Cpath d='M14 70V14H70'/%3E%3Cpath d='M24 24h18v18H24z' fill='%23AEA56B' fill-opacity='.18'/%3E%3Cpath d='M4 4l20 20'/%3E%3C/g%3E%3C/svg%3E") bottom left/54px 54px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 74' fill='none' stroke='%23AEA56B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2874 74%29 scale%28-1 -1%29'%3E%3Cpath d='M4 70V4H70'/%3E%3Cpath d='M14 70V14H70'/%3E%3Cpath d='M24 24h18v18H24z' fill='%23AEA56B' fill-opacity='.18'/%3E%3Cpath d='M4 4l20 20'/%3E%3C/g%3E%3C/svg%3E") bottom right/54px 54px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) center 2px/calc(100% - 136px) 1px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) center calc(100% - 2px)/calc(100% - 136px) 1px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) 2px center/1px calc(100% - 136px) no-repeat,
+      linear-gradient(var(--gold),var(--gold)) calc(100% - 2px) center/1px calc(100% - 136px) no-repeat}
+  .card>*{position:relative;z-index:1}
   .top{background:transparent;overflow:visible}
   .top::after{position:fixed;right:-40px;top:-30px;width:420px;opacity:.3}
 }
