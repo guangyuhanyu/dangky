@@ -70,9 +70,13 @@ body{
   .wrap{padding:28px 20px 8px}
   .card{flex:0 0 auto;width:100%;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 40px 30px;
     box-shadow:0 24px 50px -28px rgba(0,0,0,.55);
-    background-image:var(--goc-tl),var(--goc-tr),var(--goc-bl),var(--goc-br);
-    background-repeat:no-repeat;background-size:44px 44px;
-    background-position:10px 10px,calc(100% - 10px) 10px,10px calc(100% - 10px),calc(100% - 10px) calc(100% - 10px)}
+  }
+  /* bo góc nơ đỏ triện (bộ nhận diện 22/12): chỉ 4 góc, không đường nối, lùi vào trong, không che chữ */
+  .card{padding:60px 62px 50px}
+  .card::before{content:"";position:absolute;inset:14px;pointer-events:none;z-index:0;
+    background:url(hoa-tiet/goc-tl-do.png) top left/52px auto no-repeat,url(hoa-tiet/goc-tr-do.png) top right/52px auto no-repeat,
+      url(hoa-tiet/goc-bl-do.png) bottom left/52px auto no-repeat,url(hoa-tiet/goc-br-do.png) bottom right/52px auto no-repeat}
+  .card>*{position:relative;z-index:1}
   .top{background:transparent;overflow:visible}
   .top::after{position:fixed;right:-40px;top:-30px;width:420px;opacity:.3}
 }
