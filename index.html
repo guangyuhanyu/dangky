@@ -396,7 +396,9 @@ footer a{color:inherit;text-decoration:none}
 
 <script>
 /* ====== CÀI ĐẶT: dán link Web App của Apps Script vào đây ====== */
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwckbI1dU4_kOhPf1j3ZmkpwSY-fPrS4rWZ3LELqQzQZ1ToJAgtmXlPVH408otRYg-d/exec";   // ví dụ "https://script.google.com/macros/s/xxxx/exec"
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwckbI1dU4_kOhPf1j3ZmkpwSY-fPrS4rWZ3LELqQzQZ1ToJAgtmXlPVH408otRYg-d/exec";
+/* Link Apps Script QuaTang.gs (tự gửi bộ quà 3 tài liệu vào Gmail học viên). Để "" = chưa bật. */
+const QUA_URL = "";   // ví dụ "https://script.google.com/macros/s/xxxx/exec"
 /* =============================================================== */
 
 const COURSES = {
@@ -588,6 +590,10 @@ async function submit(){
     try{ await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}); }
     catch(err){ $("#err7").textContent="Chưa gửi được do mạng chập chờn. "+shortXh(true)+" kiểm tra kết nối rồi bấm Gửi lại nhé."; btn.disabled=false; btn.textContent="Gửi lại"; return; }
   }
+  /* gửi thêm 1 bản về web quản lý của Thầy (mục Đăng ký mới); lỗi cũng không làm hỏng việc đăng ký */
+  try{ const SBK="sb_publishable_PS5aOpMFzG8tC25KC5yFMg_XZFV1uli";
+    fetch("https://tifzrefqfygavobfjysi.supabase.co/rest/v1/rpc/gui_dang_ky",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:SBK,Authorization:"Bearer "+SBK},body:JSON.stringify({p:data})}).catch(()=>{}); }catch(e){}
+  if(QUA_URL){ try{ fetch(QUA_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).catch(()=>{}); }catch(e){} }
   showDone(c);
 }
 function showDone(c){
