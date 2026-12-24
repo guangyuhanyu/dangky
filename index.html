@@ -220,6 +220,7 @@ footer .f1{font-family:var(--serif);font-style:italic;color:var(--gold-d);font-s
 footer a{color:inherit;text-decoration:none}
 @media (min-width:700px){footer{background:transparent}}
 
+.course .sap-ra{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#9E2A1C;background:#FDE3DD;border-radius:999px;padding:1px 8px}
 </style>
 </head>
 <body>
@@ -488,11 +489,22 @@ document.querySelectorAll("[data-multi]").forEach(box=>{
 });
 
 /* khóa học */
+/* Thầy bật/tắt, đánh dấu "sắp ra mắt", sửa mô tả khoá ở web quản lý (mục Nội dung web) */
+let KDK = {};
+const KDK_SAP = { hsk4: true, hsk5: true, q6: true };
+const kdHien = id => !KDK[id] || KDK[id].bat !== false;
+const kdSap = id => KDK[id] && KDK[id].sap != null ? !!KDK[id].sap : !!KDK_SAP[id];
 function buildCourses(){
-  const mk = (id)=>{const c=COURSES[id];return `<button type="button" class="course" data-course="${id}" aria-pressed="false"><b>${c.ten}</b><small>${c.so||"Giáo trình 3.0"}</small></button>`;};
-  $("#gridHSK").innerHTML=["hsk1","hsk2","hsk3","hsk4","hsk5"].map(mk).join("");
-  $("#gridGT").innerHTML=["q1","q2","q3","q4","q5","q6"].map(mk).join("");
+  const mk = (id)=>{const c=COURSES[id];return `<button type="button" class="course" data-course="${id}" aria-pressed="false"><b>${c.ten}</b><small>${c.so||"Giáo trình 3.0"}</small>${kdSap(id)?'<span class="sap-ra">Sắp ra mắt</span>':''}</button>`;};
+  $("#gridHSK").innerHTML=["hsk1","hsk2","hsk3","hsk4","hsk5"].filter(kdHien).map(mk).join("");
+  $("#gridGT").innerHTML=["q1","q2","q3","q4","q5","q6"].filter(kdHien).map(mk).join("");
+  if(typeof markSuggest==="function") try{markSuggest()}catch(e){}
 }
+fetch("https://tifzrefqfygavobfjysi.supabase.co/rest/v1/rpc/noi_dung_cong_khai",{method:"POST",headers:{apikey:"sb_publishable_PS5aOpMFzG8tC25KC5yFMg_XZFV1uli",Authorization:"Bearer sb_publishable_PS5aOpMFzG8tC25KC5yFMg_XZFV1uli","Content-Type":"application/json"},body:"{}"})
+  .then(r=>r.ok?r.json():null).then(d=>{ if(!d||!d.khoa_dk) return; KDK=d.khoa_dk;
+    Object.keys(KDK).forEach(id=>{ if(COURSES[id]&&KDK[id].mo) COURSES[id].mo=KDK[id].mo; });
+    const chon=S.khoaHoc; buildCourses(); if(chon){const b=document.querySelector(`[data-course="${chon}"]`); if(b) b.setAttribute("aria-pressed","true");}
+  }).catch(()=>{});
 function markSuggest(){
   document.querySelectorAll(".goi-y").forEach(x=>x.remove());
   if(TEST_LOP){ const b=document.querySelector(`[data-course="${TEST_LOP}"]`); if(b) b.insertAdjacentHTML("beforeend",'<span class="goi-y test">Theo bài kiểm tra</span>'); }
@@ -643,5 +655,6 @@ document.querySelectorAll("[data-course]").forEach(b=>b.setAttribute("aria-press
 fillTexts(); go(0);
 </script>
 <script src="/tai-nguyen/js/thong-ke.js?v=1" defer></script>
+<script src="/tai-nguyen/js/lien-he.js?v=1" defer></script>
 </body>
 </html>
